@@ -1,0 +1,16 @@
+# Simulink / MATLAB build artifacts
+*.slxc
+slprj/
+*.asv
+*.autosave
+# Large media (keep the repo small)
+video/
+*.mp4
+*.mkv
+# Local tooling
+dp.json
+# Agent-side browser tooling (not part of the entry)
+tools/
+STATE.md
+HUB_PROJECT.md
+PLAN.md
