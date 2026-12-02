@@ -62,6 +62,11 @@ Against the fair baseline (min-snap held to the same 35 deg tilt limit) the ener
 49 to 52 deg of tilt) it is 14.3 % / 16.6 % less. Capping the battery C-rate at 3.5C costs only 0.2 % / 0.7 % more
 energy. Full table: `results/results.csv` after running `run_all`.
 
+On climb100 the time-optimal plan climbs past the goal altitude (planned peak 39.5 m at 5.4 s, goal 30 m) and comes
+back down to arrive at 7.59 s. That is the optimizer's own choice under the 35 deg tilt limit, not a tracking error:
+the Simulink run follows it (simulated peak 39.5 m) and stays within 0.53 m of the goal after arrival. The
+energy-optimal plan never goes above 30.0 m.
+
 What we got wrong on the way (kept here on purpose):
 - The first run reported -21.8 % against a min-snap baseline that needed 53 deg of tilt, with tracking errors of
   1.75 to 13 m. The controller's tilt limit was equal to the planner's 35 deg bound, which left no tilt for feedback.
