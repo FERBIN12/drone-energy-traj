@@ -66,6 +66,10 @@ needed 53 deg of tilt, and tracking errors of 1.75 to 13 m. The cause was a cont
 planner's 35 deg bound, which left no tilt for feedback. The controller limit is now 50 deg, and the baseline is
 slowed until it respects the planner's limit.
 
+Known limitation seen in the figures: the planner bounds roll and pitch separately (a box, each within 35 deg), so a
+plan can tilt on both axes at once and exceed 35 deg of total tilt. The climb100 time-optimal plan uses this and swings
+about 6 m sideways. A total-tilt constraint (cos(phi)cos(theta) >= cos(35 deg)) is the fix; not done yet.
+
 ## How to run (MATLAB Online or desktop, from the repo root)
 ```matlab
 addpath('src')
