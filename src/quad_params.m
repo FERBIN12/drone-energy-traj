@@ -74,6 +74,9 @@ ctrl.Kp_pos = [4; 4; 6];          % 1/s^2
 ctrl.Kd_pos = [3; 3; 4];          % 1/s
 ctrl.Kp_att = [100; 100; 25];     % 1/s^2
 ctrl.Kd_att = [20; 20; 10];       % 1/s
-ctrl.tilt_max = deg2rad(35);      % rad
+% Controller tilt limit is ABOVE the planner's 35 deg state bound: a plan that
+% rides the 35 deg bound leaves the tracking loop no tilt authority for
+% feedback if both are equal (12-02 diagnosis: 35/35 gave RMS errors of meters).
+ctrl.tilt_max = deg2rad(50);      % rad
 p.ctrl = ctrl;
 end

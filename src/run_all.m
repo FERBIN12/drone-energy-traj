@@ -32,9 +32,12 @@ if quick
     missions = missions(1);
     N = 15;
 end
-method_list = {'energy', 'time', 'weighted', 'energy_soh', 'baseline'};
+% baseline: min-snap at the energy plan's Tf (may exceed the 35 deg tilt bound the optimizer obeys)
+% baseline_feasible: min-snap slowed in 0.1 s steps until its planned tilt is within 35 deg (fair comparison)
+method_list = {'energy', 'time', 'weighted', 'energy_soh', 'baseline', 'baseline_feasible'};
+tilt_plan = deg2rad(35);
 
-hdr = 'mission,method,Tf_s,planned_Wh,planned_SoC,sim_Wh,sim_SoC,arrival_s,track_rms_m,peak_C,exitflag,solve_s';
+hdr = 'mission,method,Tf_s,planned_Wh,planned_SoC,sim_Wh,sim_SoC,arrival_s,track_rms_m,peak_C,exitflag,solve_s,plan_tilt_deg';
 fprintf('RESULT_HEADER,%s\n', hdr);
 csvFile = fullfile(resDir, 'results.csv');
 fid = fopen(csvFile, 'w');
@@ -50,6 +53,18 @@ for im = 1:numel(missions)
         try
             tic;
             switch meth
+                case 'baseline_feasible'
+                    if isempty(Tf_energy)
+                        error('run_all:noTf', 'energy run failed, no Tf for the baseline');
+                    end
+                    Tb = Tf_energy;
+                    b = plan_baseline(m, Tb, p);
+                    while max(max(abs(b.X(7:8, :)))) > tilt_plan && Tb < 10*Tf_energy
+                        Tb = Tb + 0.1;
+                        b = plan_baseline(m, Tb, p);
+                    end
+                    rr.t = b.t; rr.U = b.U; rr.Tf = b.Tf; rr.ref = b.ref;
+                    rr.X = b.X; rr.energy = b.energy; rr.exitflag = NaN;
                 case 'baseline'
                     if isempty(Tf_energy)
                         error('run_all:noTf', 'energy run failed, no Tf for the baseline');
@@ -77,10 +92,11 @@ for im = 1:numel(missions)
             x0 = [m.p0; zeros(9, 1)];
             rr.sim = simulate_run(rr.ref, x0, m.soc0, rr.Tf, m.pf);
             rr.method = meth;
-            line = sprintf('%s,%s,%.3f,%.4f,%.4f,%.4f,%.4f,%.3f,%.4f,%.3f,%d,%.1f', ...
+            rr.plan_tilt_deg = rad2deg(max(max(abs(rr.X(7:8, :)))));
+            line = sprintf('%s,%s,%.3f,%.4f,%.4f,%.4f,%.4f,%.3f,%.4f,%.3f,%d,%.1f,%.1f', ...
                 m.name, meth, rr.Tf, rr.energy.E_Wh, rr.energy.soc_final, ...
                 rr.sim.E_Wh_Tf, rr.sim.soc_Tf, rr.sim.arrival_s, rr.sim.rms_m, ...
-                rr.energy.C_peak, rr.exitflag, rr.solve_s);
+                rr.energy.C_peak, rr.exitflag, rr.solve_s, rr.plan_tilt_deg);
             fprintf('RESULT,%s\n', line);
             fprintf(fid, '%s\n', line);
             if isempty(runs), runs = rr; else, runs(end + 1) = rr; end %#ok<AGROW>
