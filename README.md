@@ -27,7 +27,10 @@ state-of-health (SoH) aware constraint.
 - MATLAB + Optimization Toolbox: models, collocation, `fmincon`, unit tests (`matlab.unittest`), figures.
 - Simulink: programmatic closed-loop model for validation of each planned trajectory.
 - Generative AI: the code in this repository was written with Claude Code, an AI coding agent, directed by Ferbin.
-  MATLAB Copilot use: TBD (to be filled in after real use).
+  MATLAB Copilot (Copilot Chat in MATLAB Online) was used on 2026-12-02 to explain the planner's nonlinear
+  constraints and draft a unit test for the total-tilt limit. Its explanation matched the code; its test did not run
+  as written (it referenced an undefined `hop50`), so we fixed the mission line and kept it as
+  `hop50RespectsTotalTilt`. Verbatim session: `docs/genai/matlab_copilot_1202.md`.
 
 ## Repository structure
 ```
@@ -41,7 +44,7 @@ results/  figures and results.csv written by run_all
 All numbers below come from one `run_all` run in MATLAB Online (2026-12-02, commit with the total-tilt constraint),
 closed-loop in the Simulink model `drone_energy_sim` (same plant as the planner, cascaded PD tracking controller).
 Energy = battery chemical energy over the planned flight time. N = 25 collocation nodes, every fmincon run exitflag 1,
-unit tests 6/6 passed. The model parameters are representative of a 1.5 kg quadrotor with a 4S 5 Ah pack, not a
+unit tests 7/7 passed (2026-12-02, after adding the Copilot-drafted tilt test). The model parameters are representative of a 1.5 kg quadrotor with a 4S 5 Ah pack, not a
 measured airframe, so the numbers compare methods inside this model; they are not flight-test results.
 
 | Mission | Method | Flight time (s) | Sim energy (Wh) | Tracking RMS (m) | Peak C-rate | Planned max total tilt (deg) |
