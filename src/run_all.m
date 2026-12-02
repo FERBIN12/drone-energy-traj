@@ -74,6 +74,7 @@ for im = 1:numel(missions)
                     rr.X = b.X; rr.energy = b.energy; rr.exitflag = NaN;
                 otherwise
                     opts = struct('N', N);
+                    if ~quick, opts.max_iter = 1500; opts.max_fevals = 1e6; end
                     switch meth
                         case 'energy_soh'
                             opts.objective = 'energy';
@@ -85,6 +86,10 @@ for im = 1:numel(missions)
                     A = quad_dynamics(sol.X(1:12, :), sol.U, p);
                     rr.t = sol.t; rr.U = sol.U; rr.Tf = sol.Tf;
                     rr.ref = make_reference(sol.t, sol.X(1:3, :), sol.X(4:6, :), A(4:6, :), 0.01);
+                    % From Workspace holds its LAST sample after Tf. The final node's control is not
+                    % forced to hover, so its acceleration can be nonzero; holding it as feedforward
+                    % parks the drone off the goal. Append a rest sample (goal, zero v and a).
+                    rr.ref(end + 1, :) = [rr.ref(end, 1) + 0.01, m.pf(:).', zeros(1, 6)];
                     rr.X = sol.X; rr.energy = sol.energy; rr.exitflag = sol.exitflag;
                     if strcmp(meth, 'energy'), Tf_energy = sol.Tf; end
             end
