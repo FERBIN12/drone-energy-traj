@@ -70,5 +70,17 @@ classdef test_energy_model < matlab.unittest.TestCase
             % Same evaluator for both; allow 1% to count as "matches"
             testCase.verifyLessThanOrEqual(sol.E_eval_Wh, base.E_Wh*1.01);
         end
+
+        function hop50RespectsTotalTilt(testCase)
+            % First draft written by MATLAB Copilot (2026-12-02, see docs/genai/matlab_copilot_1202.md);
+            % mission construction adapted to this repo, then run and checked.
+            p = testCase.p;
+            mission = struct('p0', [0; 0; 10], 'pf', [50; 0; 10], 'soc0', 0.95);
+            opts = struct('objective', 'energy', 'display', 'off', 'tilt_max', deg2rad(35));
+            sol = plan_min_energy(mission, p, opts);
+            roll = sol.X(7, :);
+            pitch = sol.X(8, :);
+            testCase.verifyGreaterThanOrEqual(cos(roll) .* cos(pitch), cos(deg2rad(35)) - 1e-6);
+        end
     end
 end
