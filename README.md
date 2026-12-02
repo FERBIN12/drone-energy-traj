@@ -38,37 +38,39 @@ results/  figures and results.csv written by run_all
 ```
 
 ## Results
-All numbers below come from one `run_all` run in MATLAB Online (2026-12-02, commit 75d9652),
+All numbers below come from one `run_all` run in MATLAB Online (2026-12-02, commit with the total-tilt constraint),
 closed-loop in the Simulink model `drone_energy_sim` (same plant as the planner, cascaded PD tracking controller).
-Energy = battery chemical energy over the planned flight time. N = 25 collocation nodes, every fmincon run exitflag 1.
-The model parameters are representative of a 1.5 kg quadrotor with a 4S 5 Ah pack, not a measured airframe,
-so the numbers compare methods inside this model; they are not flight-test results.
+Energy = battery chemical energy over the planned flight time. N = 25 collocation nodes, every fmincon run exitflag 1,
+unit tests 6/6 passed. The model parameters are representative of a 1.5 kg quadrotor with a 4S 5 Ah pack, not a
+measured airframe, so the numbers compare methods inside this model; they are not flight-test results.
 
-| Mission | Method | Flight time (s) | Sim energy (Wh) | Tracking RMS (m) | Peak C-rate | Planned max tilt (deg) |
+| Mission | Method | Flight time (s) | Sim energy (Wh) | Tracking RMS (m) | Peak C-rate | Planned max total tilt (deg) |
 |---|---|---|---|---|---|---|
-| hop50 (50 m level) | energy-optimal | 5.91 | 0.397 | 0.26 | 4.56 | 35.0 |
-| hop50 | energy + battery C-rate cap 3.5C | 6.05 | 0.398 | 0.23 | 3.50 | 35.0 |
-| hop50 | time-optimal | 4.38 | 0.529 | 0.43 | 12.61 | 35.0 |
-| hop50 | min-snap, same flight time | 5.91 | 0.469 | 0.57 | 5.00 | 53.6 (breaks the 35 deg limit) |
-| hop50 | min-snap, slowed until tilt <= 35 deg | 8.31 | 0.484 | 0.14 | 3.00 | 34.4 |
-| climb100 (100 m, +20 m) | energy-optimal | 9.07 | 0.636 | 0.20 | 5.19 | 35.0 |
-| climb100 | energy + C-rate cap 3.5C | 9.41 | 0.644 | 0.17 | 3.50 | 35.0 |
-| climb100 | time-optimal | 6.71 | 0.910 | 1.44 | 12.65 | 35.0 |
-| climb100 | min-snap, same flight time | 9.07 | 0.772 | 0.22 | 6.74 | 49.8 (breaks the 35 deg limit) |
-| climb100 | min-snap, slowed until tilt <= 35 deg | 12.57 | 0.786 | 0.09 | 3.80 | 34.8 |
+| hop50 (50 m level) | energy-optimal | 6.04 | 0.398 | 0.22 | 4.75 | 35.0 |
+| hop50 | energy + battery C-rate cap 3.5C | 6.17 | 0.399 | 0.22 | 3.50 | 35.0 |
+| hop50 | time-optimal | 5.11 | 0.504 | 0.53 | 12.64 | 35.0 |
+| hop50 | min-snap, same flight time | 6.04 | 0.464 | 0.40 | 4.77 | 52.3 (breaks the 35 deg limit) |
+| hop50 | min-snap, slowed until tilt <= 35 deg | 8.24 | 0.482 | 0.14 | 3.02 | 34.8 |
+| climb100 (100 m, +20 m) | energy-optimal | 9.26 | 0.639 | 0.19 | 5.13 | 35.0 |
+| climb100 | energy + C-rate cap 3.5C | 9.43 | 0.644 | 0.17 | 3.50 | 35.0 |
+| climb100 | time-optimal | 7.59 | 0.831 | 0.29 | 12.61 | 35.0 |
+| climb100 | min-snap, same flight time | 9.26 | 0.766 | 0.21 | 6.44 | 48.9 (breaks the 35 deg limit) |
+| climb100 | min-snap, slowed until tilt <= 35 deg | 12.56 | 0.786 | 0.09 | 3.81 | 34.8 |
 
-Against the fair baseline (min-snap that respects the same 35 deg tilt limit) the energy-optimal plan uses
-**18.0 % less energy on hop50 and 19.1 % less on climb100**. Capping the battery C-rate at 3.5C costs only
-0.1 % / 1.2 % more energy. Full table: `results/results.csv` after running `run_all`.
+Against the fair baseline (min-snap held to the same 35 deg tilt limit) the energy-optimal plan uses
+**17.5 % less energy on hop50 and 18.7 % less on climb100**. Against min-snap at the same flight time (which needs
+49 to 52 deg of tilt) it is 14.3 % / 16.6 % less. Capping the battery C-rate at 3.5C costs only 0.2 % / 0.7 % more
+energy. Full table: `results/results.csv` after running `run_all`.
 
-What we got wrong on the way (kept here on purpose): the first run reported -21.8 % against a min-snap baseline that
-needed 53 deg of tilt, and tracking errors of 1.75 to 13 m. The cause was a controller tilt limit equal to the
-planner's 35 deg bound, which left no tilt for feedback. The controller limit is now 50 deg, and the baseline is
-slowed until it respects the planner's limit.
-
-Known limitation seen in the figures: the planner bounds roll and pitch separately (a box, each within 35 deg), so a
-plan can tilt on both axes at once and exceed 35 deg of total tilt. The climb100 time-optimal plan uses this and swings
-about 6 m sideways. A total-tilt constraint (cos(phi)cos(theta) >= cos(35 deg)) is the fix; not done yet.
+What we got wrong on the way (kept here on purpose):
+- The first run reported -21.8 % against a min-snap baseline that needed 53 deg of tilt, with tracking errors of
+  1.75 to 13 m. The controller's tilt limit was equal to the planner's 35 deg bound, which left no tilt for feedback.
+  The controller limit is now 50 deg, and the baseline is slowed until it respects the planner's limit.
+- The planner first bounded roll and pitch separately (each within 35 deg), so a plan could tilt on both axes and
+  exceed 35 deg in total; the climb100 time-optimal plan swung about 6 m sideways. It now has a total-tilt
+  constraint cos(roll)cos(pitch) >= cos(35 deg) at every node.
+- The reference block held the last planned acceleration after arrival, which parked the drone off the goal;
+  a rest sample is now appended.
 
 ## How to run (MATLAB Online or desktop, from the repo root)
 ```matlab
