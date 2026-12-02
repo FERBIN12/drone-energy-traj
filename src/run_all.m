@@ -95,7 +95,13 @@ for im = 1:numel(missions)
     results(im).mission = m; %#ok<AGROW>
     results(im).runs = runs;
     if ~isempty(runs)
-        save_figures(m, runs, resDir);
+        save(fullfile(resDir, sprintf('%s_runs.mat', m.name)), 'runs', 'm');
+        try
+            save_figures(m, runs, resDir);
+        catch err
+            % MATLAB Online in a hidden browser cannot render graphics; keep the numbers, redo figures later
+            fprintf('WARN_FIG,%s,%s\n', m.name, strrep(err.message, newline, ' '));
+        end
     end
 end
 fclose(fid);
