@@ -59,7 +59,7 @@ for im = 1:numel(missions)
                     end
                     Tb = Tf_energy;
                     b = plan_baseline(m, Tb, p);
-                    while max(max(abs(b.X(7:8, :)))) > tilt_plan && Tb < 10*Tf_energy
+                    while max(acos(cos(b.X(7, :)).*cos(b.X(8, :)))) > tilt_plan && Tb < 10*Tf_energy
                         Tb = Tb + 0.1;
                         b = plan_baseline(m, Tb, p);
                     end
@@ -97,7 +97,7 @@ for im = 1:numel(missions)
             x0 = [m.p0; zeros(9, 1)];
             rr.sim = simulate_run(rr.ref, x0, m.soc0, rr.Tf, m.pf);
             rr.method = meth;
-            rr.plan_tilt_deg = rad2deg(max(max(abs(rr.X(7:8, :)))));
+            rr.plan_tilt_deg = rad2deg(max(acos(cos(rr.X(7, :)).*cos(rr.X(8, :)))));  % total tilt
             line = sprintf('%s,%s,%.3f,%.4f,%.4f,%.4f,%.4f,%.3f,%.4f,%.3f,%d,%.1f,%.1f', ...
                 m.name, meth, rr.Tf, rr.energy.E_Wh, rr.energy.soc_final, ...
                 rr.sim.E_Wh_Tf, rr.sim.soc_Tf, rr.sim.arrival_s, rr.sim.rms_m, ...

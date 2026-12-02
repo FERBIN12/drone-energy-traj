@@ -153,11 +153,12 @@ h = T/(N - 1);
 D = X(:, 2:N) - X(:, 1:N-1) - 0.5*h*(F(:, 1:N-1) + F(:, 2:N));
 D(13, :) = 100*D(13, :);              % SoC defects are tiny; scale them up
 ceq = D(:);
-if isempty(opts.soh_cap_C)
-    c = [];
-else
+% Total tilt (angle between body z and world z) within tilt_max at every node.
+% The per-axis bounds on phi and theta alone allow up to ~47 deg when both are at 35 deg.
+c = (cos(opts.tilt_max) - cos(X(7, :)).*cos(X(8, :))).';
+if ~isempty(opts.soh_cap_C)
     Imax = opts.soh_cap_C * p.batt.capacity_Ah;
-    c = I(:) ./ Imax - 1;
+    c = [c; I(:) ./ Imax - 1];
 end
 end
 
