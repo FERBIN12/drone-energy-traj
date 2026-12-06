@@ -2,6 +2,8 @@
 
 MathWorks Global Student Challenge 2026 entry, challenge project #237 (Drones). #GlobalStudentChallenge2026
 
+Demo video (3:22): https://youtu.be/3r7xSnqKFjU
+
 ## Problem
 Battery-powered multirotors have short endurance. Given a start and a goal point (both at rest), find a trajectory and
 the rotor-speed references that move the drone with the least battery energy, subject to the vehicle dynamics, rotor
